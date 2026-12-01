@@ -116,6 +116,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
     }
   }
 
+  retryLoad (): void {
+    this.errorMessage = '';
+    void this.loadProfile();
+  }
+
   answer ( field: ProfileAiField ): void {
     this.askField = field;
   }

@@ -46,7 +46,9 @@
       </aside>
     </div>
 
-    <p *ngIf="errorMessage" class="pf-error" role="alert" data-cy="profile-error">{{ errorMessage }}</p>
+    <p *ngIf="errorMessage" class="pf-error" role="alert" data-cy="profile-error">{{ errorMessage }}
+      <button *ngIf="!profile" type="button" class="pf-retry" (click)="retryLoad()" data-cy="profile-retry">Try again</button>
+    </p>
 
     <section *ngIf="isSignedIn === false" class="pf-card" data-cy="profile-signed-out">
       <h2>Sign in to manage your profile</h2>
