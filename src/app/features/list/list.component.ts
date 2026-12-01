@@ -17,6 +17,7 @@ import { stageTint } from '../../shared/stage-tint';
 import { WriteActionDirective } from '../../shared/write-access/write-action.directive';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { OutreachLinkService } from '../../services/outreach-link.service';
+import { CONTACT_ANGLES, angleLabel } from '../../shared/contact-angle/contact-angle';
 
 type ContactSortKey = 'name' | 'company' | 'email' | 'phone' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -33,6 +34,8 @@ export interface ContactRow {
   email: string;
   phone: string;
   tint: string | null;
+  /** "Investor", or '' when no angle is set. */
+  angleLabel: string;
   self: boolean;
   canEmail: boolean;
   cantEmail: boolean;
@@ -104,6 +107,9 @@ export class ListComponent implements OnInit, OnDestroy {
   setStageMode = false;
   /** The row whose stage list is open, and the one just saved. */
   stagePickerFor = '';
+  /** Angle picker (why this contact is here); drafts follow it. */
+  readonly angles = CONTACT_ANGLES;
+  anglePickerFor = '';
   stageSavedFor = '';
   stageErrorFor = '';
 
@@ -196,6 +202,7 @@ export class ListComponent implements OnInit, OnDestroy {
       email,
       phone: contact.phoneNumbers?.[0]?.phoneNumber || '',
       tint: contact.status ? stageTint( contact.status ) : null,
+      angleLabel: angleLabel( contact.angle ),
       self,
       canEmail,
       cantEmail: !self && !canEmail,
@@ -375,7 +382,33 @@ export class ListComponent implements OnInit, OnDestroy {
 
   toggleStagePicker ( event: Event, row: ContactRow ): void {
     event.stopPropagation();
+    this.anglePickerFor = '';
     this.stagePickerFor = this.stagePickerFor === row.id ? '' : row.id;
+  }
+
+  toggleAnglePicker ( event: Event, row: ContactRow ): void {
+    event.stopPropagation();
+    this.stagePickerFor = '';
+    this.anglePickerFor = this.anglePickerFor === row.id ? '' : row.id;
+  }
+
+  /** Saves why this contact is here, straight from the list. */
+  async saveAngle ( row: ContactRow, angle: string ): Promise<void> {
+    const { id, contact } = row;
+    const previous = contact.angle;
+    contact.angle = angle;
+    row.angleLabel = angleLabel( angle );
+    this.anglePickerFor = '';
+    this.stageErrorFor = '';
+    try {
+      await this.dataService.updateContact( this.tenantId, id, { angle } as Partial<Contact> );
+      this.stageSavedFor = id;
+      setTimeout( () => { if ( this.stageSavedFor === id ) this.stageSavedFor = ''; }, 2000 );
+    } catch {
+      contact.angle = previous;
+      row.angleLabel = angleLabel( previous );
+      this.stageErrorFor = id;
+    }
   }
 
   /** Saves a stage straight from the list - no trip through the edit page. */

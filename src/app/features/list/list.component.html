@@ -105,6 +105,11 @@
             {{ row.contact.status || 'Set stage' }}
             <svg class="nw-icon" viewBox="0 0 24 24" aria-hidden="true" [class.is-open]="stagePickerFor === row.id"><path d="m9 18 6-6-6-6"/></svg>
           </button>
+          <button *ngIf="!row.self" type="button" class="nw-pill cl-angle" [class.is-empty]="!row.angleLabel"
+                  [attr.aria-expanded]="anglePickerFor === row.id" (click)="toggleAnglePicker($event, row)"
+                  (keydown.enter)="$event.stopPropagation()" title="Why this contact is here. Drafts follow it." data-cy="set-angle-button">
+            {{ row.angleLabel || 'Set angle' }}
+          </button>
           <span class="cl-saved" *ngIf="stageSavedFor === row.id" role="status">Saved</span>
           <span class="cl-error" *ngIf="stageErrorFor === row.id" role="alert">Couldn't save</span>
         </div>
@@ -114,6 +119,10 @@
           <button *ngIf="!row.self" type="button" (click)="deleteContact($event, row)" [attr.aria-label]="'Delete ' + row.name">
             <svg class="nw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
+        </div>
+        <div class="cl-picker cl-angles" *ngIf="anglePickerFor === row.id" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" role="radiogroup" aria-label="Why this contact is here" data-cy="angle-picker">
+          <p class="cl-angles__lead">Why is {{ row.name }} here? Drafts to them follow this.</p>
+          <button type="button" class="nw-pill" *ngFor="let a of angles" role="radio" [attr.aria-checked]="row.contact.angle === a.key" [class.is-on]="row.contact.angle === a.key" (click)="saveAngle(row, a.key)">{{ a.label }}<small>{{ a.hint }}</small></button>
         </div>
         <div class="cl-picker" *ngIf="stagePickerFor === row.id" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" data-cy="stage-picker">
           <app-status-flow mode="input" [listOnly]="true" [currentStatus]="row.contact.status || ''" (statusChange)="saveStage(row, $event)"></app-status-flow>

@@ -13,6 +13,7 @@ import { buildContactPageContext } from '../../services/contact-page-context';
 import { Contact } from '../../models/contact.model';
 
 import { ReadComponent } from '../read/read.component';
+import { ContactToolsComponent } from '../../shared/contact-tools/contact-tools.component';
 import { BackToTopComponent } from '../../shared/back-to-top/back-to-top.component';
 import { PreloaderComponent } from '../../shared/preloader/preloader.component';
 import { WriteActionDirective } from '../../shared/write-access/write-action.directive';
@@ -42,7 +43,7 @@ import { BrowseNoticeComponent } from '../../shared/write-access/browse-notice.c
 @Component( {
   selector: 'app-view',
   standalone: true,
-  imports: [BrowseNoticeComponent, WriteActionDirective, 
+  imports: [ContactToolsComponent, BrowseNoticeComponent, WriteActionDirective, 
     CommonModule,
     FormsModule,
     ReadComponent,

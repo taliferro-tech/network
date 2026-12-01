@@ -92,6 +92,10 @@ export interface Contact {
   lastUpdated?: string;
   important?: boolean;
   status?: string;
+  /** Why this contact is here: client, partner, investor, ... (shared/contact-angle). Drafts follow it. */
+  angle?: string;
+  /** The owner's one line on the angle ("our new accountant, maybe"). */
+  angleNote?: string;
   emailStage?: string;
   nickname?: string;
   birthday?: string;

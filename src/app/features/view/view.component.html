@@ -20,6 +20,8 @@
   </div>
 
   <app-read *ngIf="activeTab === 'read'" [contact]="contact" [isPublicProfile]="false" [showAdditionalInfo]="true" [userId]="userId"></app-read>
+  <!-- Not on the user's own record: that's their profile, not a relationship. -->
+  <app-contact-tools *ngIf="activeTab === 'read' && contact && contact.id !== userId" [contact]="contact" [tenantId]="tenantId"></app-contact-tools>
   <pre class="cv-json" *ngIf="activeTab === 'json'"><code>{{ contact | json }}</code></pre>
 </main>
 <main class="nw-page" *ngIf="!contact && !isLoading">

@@ -64,7 +64,7 @@
 .cl-row {
   position: relative;
   display: grid;
-  grid-template-columns: 24px 1.4fr 1.1fr 1.4fr 140px 170px 112px;
+  grid-template-columns: 24px 1.4fr 1.1fr 1.4fr 140px 240px 112px;
   align-items: center;
   gap: 16px;
   padding: 10px 16px;
@@ -213,3 +213,12 @@
     box-shadow: var(--shadow);
   }
 }
+
+/* Angle: why this contact is here (drafts follow it). */
+.cl-status { flex-wrap: wrap; }
+.cl-angle.is-empty { background: transparent; box-shadow: inset 0 0 0 1px var(--surface2); color: var(--muted); }
+.cl-angles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cl-angles__lead { flex-basis: 100%; margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.cl-angles .nw-pill { display: inline-flex; flex-direction: column; align-items: flex-start; height: auto; padding: 8px 14px; line-height: 1.2; }
+.cl-angles .nw-pill small { font-size: 12px; font-weight: 400; opacity: .75; }
+.cl-angles .nw-pill.is-on { background: var(--text); color: var(--bg); }

@@ -1,0 +1,36 @@
+<section class="ct" *ngIf="contact" data-cy="contact-tools">
+  <div class="ct-card">
+    <header><h3>Why they're here</h3><p>The Marketing Assistant writes to them with this in mind.</p></header>
+    <div class="ct-pills" role="radiogroup" aria-label="Why this contact is here">
+      <button type="button" class="ct-pill" *ngFor="let a of angles" role="radio" [attr.aria-checked]="angle === a.key" [class.is-on]="angle === a.key"
+              appWriteAction="set why this contact is here" (click)="setAngle(a.key)" [disabled]="!!busy" [attr.data-cy]="'angle-' + a.key">
+        {{ a.label }}<small>{{ a.hint }}</small>
+      </button>
+    </div>
+    <div class="ct-note">
+      <input class="nw-input" type="text" maxlength="300" [(ngModel)]="note" (keydown.enter)="saveNote()" placeholder="One line, optional: &quot;Our next accountant, maybe&quot;" aria-label="Why, in a line" />
+      <button type="button" class="nw-btn" *ngIf="noteChanged" appWriteAction="save the note" (click)="saveNote()" [disabled]="!!busy">Save</button>
+    </div>
+  </div>
+
+  <div class="ct-card">
+    <header><h3>Data</h3><p>Fill in the company, or put each piece of information in the right field.</p></header>
+    <div class="ct-actions">
+      <button type="button" class="nw-btn" appWriteAction="enrich this contact" (click)="run('enrich')" [disabled]="!!busy" data-cy="contact-enrich">
+        <span class="ct-spin" *ngIf="busy === 'enrich'"></span>Enrich company
+      </button>
+      <button type="button" class="nw-btn" appWriteAction="fix this contact's data" (click)="run('fix')" [disabled]="!!busy" data-cy="contact-fix-data">
+        <span class="ct-spin" *ngIf="busy === 'fix'"></span>Fix the data
+      </button>
+      <span class="ct-meta" *ngIf="enrichedLabel || fixedLabel">{{ enrichedLabel }}<ng-container *ngIf="enrichedLabel && fixedLabel"> · </ng-container>{{ fixedLabel }}</span>
+    </div>
+    <p class="ct-msg" *ngIf="message" [class.is-error]="messageIsError" role="status">{{ message }}</p>
+  </div>
+
+  <div class="ct-card" *ngIf="emailChecks.length">
+    <header><h3>Email check</h3><p>From the nightly check. Addresses that can't be reached aren't emailed.</p></header>
+    <div class="ct-check" *ngFor="let e of emailChecks" [attr.data-state]="e.state">
+      <span class="ct-dot" aria-hidden="true"></span><strong>{{ e.email }}</strong><span>{{ e.label }}</span>
+    </div>
+  </div>
+</section>
