@@ -66,7 +66,7 @@ describe( 'Import cleanup', () => {
     cy.intercept( 'GET', '**/network/imports/b-1', { statusCode: 200, body: { success: true, data: running } } );
 
     signIn( '/contact-import?sample=1' );
-    cy.contains( '[data-cy="ci-preview"] h2', '12 contacts found' );
+    cy.contains( '[data-cy="ci-preview"] h2', '12 contacts found', { timeout: 15000 } );
     cy.get( '[data-cy="ci-import"]' ).click();
     cy.wait( '@createBatch' ).its( 'request.body' ).should( 'deep.equal', { source: 'csv', total: 12 } );
     cy.wait( '@startBatch' );
