@@ -7,7 +7,8 @@
     <header class="ir-intro">
       <span class="nw-tint ir-tag" data-tint="green">Cleanup finished</span>
       <h1 class="nw-title ir-title" data-cy="ready-heading">{{ readyCount }} {{ readyCount === 1 ? 'person is' : 'people are' }} ready to hear from you.</h1>
-      <p class="nw-sub">16Ahead verified their emails, fixed {{ fixedCount }} {{ fixedCount === 1 ? 'record' : 'records' }} and filled in {{ filledCount }} {{ filledCount === 1 ? 'company' : 'companies' }}.
+      <p class="nw-sub">{{ summary }}
+        @if (noEmailCount) { {{ noEmailCount }} {{ noEmailCount === 1 ? 'has' : 'have' }} no email address. }
         @if (openFlags) { {{ openFlags }} {{ openFlags === 1 ? 'needs' : 'need' }} you. }
         @if (deferredCount) { {{ deferredCount }} more {{ deferredCount === 1 ? 'is' : 'are' }} checked tonight. }</p>
     </header>

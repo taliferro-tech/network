@@ -85,6 +85,23 @@ export class ImportReadyComponent implements OnInit, OnDestroy {
     return this.state?.batch.counts?.enriched || 0;
   }
 
+  /** One true sentence about the cleanup (Ty, 2026-12-03: it said "verified their emails" when none were checked). */
+  get summary (): string {
+    const counts = this.state?.batch.counts;
+    const plural = ( n: number, one: string, many: string ) => `${n} ${n === 1 ? one : many}`;
+    const parts = [
+      `checked ${plural( counts?.checked || 0, 'email', 'emails' )}`,
+      `fixed ${plural( this.fixedCount, 'record', 'records' )}`,
+      `filled in ${plural( this.filledCount, 'company', 'companies' )}`,
+    ];
+    const last = parts.pop();
+    return `16Ahead ${parts.join( ', ' )} and ${last}.`;
+  }
+
+  get noEmailCount (): number {
+    return ( this.state?.contacts || [] ).filter( ( row: any ) => row.status === 'no_email' ).length;
+  }
+
   get deferredCount (): number {
     return this.state?.batch.counts?.deferred || 0;
   }

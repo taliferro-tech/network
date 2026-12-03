@@ -108,8 +108,16 @@ export class ImportCleanupComponent implements OnInit, OnDestroy {
   get heading (): string {
     if ( !this.isDone ) return `Checking ${Math.min( this.counts.processed + 1, Math.max( this.total, 1 ) )} of ${this.total}…`;
     if ( this.failed ) return '16Ahead couldn’t finish checking.';
-    const now = this.total - this.counts.deferred;
-    return this.counts.deferred ? `${now} checked. ${this.counts.deferred} more tonight.` : `All ${this.total} checked.`;
+    // What actually happened (Ty, 2026-12-03: "88 checked" meant 88 had no email to check).
+    const parts = [`${this.counts.checked} ${this.counts.checked === 1 ? 'email' : 'emails'} checked`];
+    if ( this.counts.deferred ) parts.push( `${this.counts.deferred} to check tonight` );
+    if ( this.noEmailCount ) parts.push( `${this.noEmailCount} with no email` );
+    return `${parts.join( ' · ' )}.`;
+  }
+
+  /** Imported without an email address: nothing to check. */
+  get noEmailCount (): number {
+    return ( this.state?.contacts || [] ).filter( ( row: any ) => row.status === 'no_email' ).length;
   }
 
   get subline (): string {
@@ -124,6 +132,7 @@ export class ImportCleanupComponent implements OnInit, OnDestroy {
     return [
       { label: 'Imported', value: this.total },
       { label: 'Emails checked', value: this.counts.checked },
+      { label: 'No email', value: this.noEmailCount },
       { label: 'Fixed', value: this.counts.fixed },
       { label: 'Filled in', value: this.counts.enriched },
       { label: 'Need you', value: this.counts.flagged },

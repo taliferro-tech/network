@@ -88,9 +88,9 @@ describe( 'Import cleanup', () => {
     cy.get( '[data-cy="profile-question-card"]' ).should( 'contain.text', 'While 16Ahead works' );
     cy.screenshot( 'cleanup/running', { capture: 'viewport' } );
 
-    cy.contains( '[data-cy="cleanup-heading"]', 'All 3 checked.', { timeout: 6000 } );
+    cy.contains( '[data-cy="cleanup-heading"]', '3 emails checked.', { timeout: 6000 } );
     cy.get( '[data-cy="cleanup-row"]' ).eq( 1 ).should( 'contain.text', 'Needs a look' ).and( 'contain.text', 'Shared inbox' );
-    cy.get( '[data-cy="cleanup-counter"]' ).eq( 4 ).should( 'contain.text', '2' );
+    cy.get( '[data-cy="cleanup-counter"]' ).eq( 5 ).should( 'contain.text', '2' );
     cy.screenshot( 'cleanup/finished', { capture: 'viewport' } );
     cy.get( '[data-cy="cleanup-ready"]' ).click();
     cy.location( 'pathname' ).should( 'eq', '/import/b-1/ready' );
@@ -102,7 +102,7 @@ describe( 'Import cleanup', () => {
     ], [], { checked: 1, deferred: 2 } ) } } );
     signIn( '/import/b-1/cleanup' );
 
-    cy.contains( '[data-cy="cleanup-heading"]', '1 checked. 2 more tonight.' );
+    cy.contains( '[data-cy="cleanup-heading"]', '1 email checked · 2 to check tonight.' );
     cy.contains( '16Ahead checks up to 25 emails a day.' );
     cy.get( '[data-cy="cleanup-row"]' ).eq( 1 ).should( 'contain.text', 'Checks tonight' );
   } );
