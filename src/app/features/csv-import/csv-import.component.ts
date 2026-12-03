@@ -22,6 +22,7 @@ import { WriteActionDirective } from '../../shared/write-access/write-action.dir
 import { EXPECTED_FIELDS, FieldMatchComponent, matchCsvHeaders } from '../../shared/field-match/field-match.component';
 import { NetworkOnboardingService } from '../../services/network-onboarding.service';
 import { NetworkImportService } from '../../services/network-import.service';
+import { importedAngle } from '../../shared/contact-angle/contact-angle';
 
 type ImportStep = 'upload' | 'preview' | 'map' | 'result';
 
@@ -280,6 +281,7 @@ export class CsvImportComponent implements OnInit, OnDestroy {
       if ( entry['birthday'] ) contact.birthday = entry['birthday'];
       if ( entry['gender'] ) contact.gender = entry['gender'];
       if ( entry['important'] ) contact.important = this.parseBoolean( entry['important'] );
+      Object.assign( contact, importedAngle( entry['angle'], entry['angleNote'] ) );
 
       const company: Contact['company'] = {};
       if ( entry['company.name'] ) company!.name = entry['company.name'];
