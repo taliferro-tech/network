@@ -1,6 +1,6 @@
 {
   "name": "network",
-  "version": "2026.12.1-build.1",
+  "version": "2026.12.5-build.1",
   "scripts": {
     "auth:ui": "npx google-artifactregistry-auth",
     "ng": "ng",
@@ -61,5 +61,6 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "start-server-and-test": "^2.1.5",
     "typescript": "~5.6.2"
-  }
+  },
+  "commit": "8219316"
 }
