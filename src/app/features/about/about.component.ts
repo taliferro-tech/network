@@ -57,7 +57,7 @@ export class AboutComponent implements OnInit, OnDestroy {
           '@id': 'https://taliferro.com/#organization',
           name: 'Taliferro Tech, LLC',
           url: 'https://taliferro.com',
-          logo: 'https://network.16ahead.com/assets/find/entities/taliferro-tech/logo.png',
+          logo: 'https://taliferro.tech/brand/taliferro-mark-512w.png',
           description: 'Taliferro Tech creates software products that help people find information, build momentum, and act on useful context.',
         },
         {
