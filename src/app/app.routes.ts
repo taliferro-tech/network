@@ -17,6 +17,13 @@ export const routes: Routes = [
       import( './features/contact-home/contact-home.component' ).then( ( m ) => m.ContactHomeComponent ),
   },
   {
+    // Network's Today (2026-12-05): only Network's things - who to reach
+    // out to, first emails, added today. Replaces Daily Momentum.
+    path: 'today',
+    loadComponent: () =>
+      import( './features/today/today.component' ).then( ( m ) => m.TodayComponent ),
+  },
+  {
     // Relocated here so /app could go to the real ContactHomeComponent -
     // this page showcases the Network iOS app, not the web experience.
     path: 'ios',

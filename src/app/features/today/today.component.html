@@ -1,0 +1,68 @@
+<!-- Network's Today (design_handoff_network_ios_theme): only Network's things. -->
+<main class="nw-page td" data-cy="network-today">
+  <header class="td-top">
+    <span class="nw-tag">Today</span>
+    <h1 class="nw-title td-title">Today.</h1>
+    <p class="nw-sub" *ngIf="view">{{ view.dateLine }}</p>
+  </header>
+
+  <p class="td-note" *ngIf="state === 'loading'" role="status">Loading…</p>
+
+  <section class="nw-card td-empty" *ngIf="state === 'signed-out'" data-cy="today-signed-out">
+    <h2>Sign in to see today’s people</h2>
+    <p>Who to reach out to, who needs a first email, and who you added today.</p>
+    <a class="nw-btn nw-btn--primary" routerLink="/get-started">Sign in</a>
+  </section>
+
+  <section class="nw-card td-empty" *ngIf="state === 'error'" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="nw-btn" (click)="load()">Try again</button>
+  </section>
+
+  <ng-container *ngIf="state === 'ready' && view as v">
+    <section class="td-tiles" aria-label="Today in numbers">
+      <article class="td-tile nw-tint" *ngFor="let tile of v.tiles" [attr.data-tint]="tile.tint">
+        <h2>{{ tile.label }}</h2>
+        <strong>{{ tile.value | number }}</strong>
+        <p>{{ tile.detail }}</p>
+      </article>
+    </section>
+
+    <section class="nw-card td-card" aria-labelledby="td-reach" data-cy="today-reach-out">
+      <h2 id="td-reach">Reach out</h2>
+      <p class="td-hint">People who’ve gone quiet. A short note keeps them warm.</p>
+      <p class="td-none" *ngIf="!v.reachOut.length">Nobody’s gone quiet. Nice.</p>
+      <a class="td-row" *ngFor="let row of v.reachOut; trackBy: trackRow" [routerLink]="['/contact', row.contactId]">
+        <span class="td-num" aria-hidden="true">{{ row.number }}</span>
+        <span class="td-row__body">
+          <strong>{{ row.name }}</strong>
+          <small>{{ row.line }}</small>
+          <em *ngIf="row.snippet">“{{ row.snippet }}”</em>
+        </span>
+        <span class="td-chip nw-tint" [attr.data-tint]="row.chipTint">{{ row.chip }}</span>
+      </a>
+    </section>
+
+    <section class="nw-card td-card" aria-labelledby="td-first" data-cy="today-first-emails">
+      <h2 id="td-first">Send a first email</h2>
+      <p class="td-hint">They have an email address and haven’t heard from you yet.</p>
+      <p class="td-none" *ngIf="!v.firstEmails.length">Everyone with an email has heard from you.</p>
+      <a class="td-row" *ngFor="let row of v.firstEmails; trackBy: trackRow" [routerLink]="['/contact', row.contactId]">
+        <span class="td-num" aria-hidden="true">{{ row.number }}</span>
+        <span class="td-row__body"><strong>{{ row.name }}</strong><small>{{ row.line }}</small></span>
+        <span class="td-chip nw-tint" [attr.data-tint]="row.chipTint">{{ row.chip }}</span>
+      </a>
+      <a class="td-more" *ngIf="v.firstEmailsMore" routerLink="/contact-list">+{{ v.firstEmailsMore | number }} more in Contacts</a>
+    </section>
+
+    <section class="nw-card td-card" aria-labelledby="td-added" data-cy="today-added">
+      <h2 id="td-added">Added today</h2>
+      <p class="td-none" *ngIf="!v.addedToday.length">No new contacts today. <a routerLink="/contact-edit">Add one</a> or <a routerLink="/contact-import">import a list</a>.</p>
+      <a class="td-row" *ngFor="let row of v.addedToday; trackBy: trackRow" [routerLink]="['/contact', row.contactId]">
+        <span class="td-num" aria-hidden="true">{{ row.number }}</span>
+        <span class="td-row__body"><strong>{{ row.name }}</strong><small>{{ row.line }}</small></span>
+        <span class="td-chip nw-tint" [attr.data-tint]="row.chipTint">{{ row.chip }}</span>
+      </a>
+    </section>
+  </ng-container>
+</main>

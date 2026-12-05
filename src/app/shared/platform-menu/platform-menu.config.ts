@@ -5,6 +5,8 @@ export const PLATFORM_MENU_CONFIG: MenuAppConfig = {
   app: 'network',
   name: 'Network',
   items: [
+    // Network's own Today (Network things only); replaces Daily Momentum.
+    { label: 'Today', icon: 'sun', route: '/today', keywords: 'reach out follow up first email added' },
     { label: 'Home', icon: 'home', route: '/' },
     { label: 'Relationships', icon: 'users', route: '/app' },
     { label: 'Contacts', icon: 'list', route: '/contact-list', keywords: 'people' },

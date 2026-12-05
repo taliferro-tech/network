@@ -51,7 +51,13 @@ interface NetworkHealthMeter {
   max: number;
   tone: ArcGaugeTone;
   detail: string;
+  /** Tile tint (design_handoff_network_ios_theme): red, amber, green, blue. */
+  tint?: string;
 }
+
+const METER_TINTS: Record<string, string> = {
+  'relationship-health': 'red', 'data-readiness': 'amber', 'reachability': 'green', 'relief-progress': 'blue',
+};
 
 interface NetworkDiagnosisRow {
   id: string;
@@ -383,7 +389,7 @@ export class ContactHomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private recomputeDashboardDerivedState (): void {
     this.momentumScore = this.computeMomentumScore();
-    this.healthMeters = this.computeHealthMeters();
+    this.healthMeters = this.computeHealthMeters().map( ( meter ) => ( { ...meter, tint: METER_TINTS[meter.id] || 'blue' } ) );
     this.diagnosisRows = this.computeDiagnosisRows();
     this.appStatusSummary = this.computeAppStatusSummary();
   }

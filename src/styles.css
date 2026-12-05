@@ -373,6 +373,139 @@ textarea.nw-input { height: auto; min-height: 120px; padding: 14px 20px; border-
   .nw-sub { font-size: 16px; }
 }
 
+/* ---- Find / Pulse theme (design_handoff_network_ios_theme, 2026-12-05) ----
+ * Light = Pulse, dark = Find; the same tokens the iPhone app uses, so web
+ * and iOS Network look alike. Grey page, white cards with a 1px line,
+ * blue primary buttons, pill chips. Same selectors as tokens.css, declared
+ * after it, so the header's Light/Dark switch still works. */
+:root {
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface2: #e6e8ee;
+  --text: #0e0f14;
+  --muted: #5e6270;
+  --blue: #2f6bff;
+  --blue-ink: #2456d8;
+  --danger: #e5484d;
+  --card: #ffffff;
+  --row: #f6f7f9;
+  --line: #e6e8ee;
+  --mute: #9095a1;
+  --fieldline: #dadde5;
+  --accent-ink: #2f6bff;
+  --t-blue: #e3ecff;
+  --t-blue-fg: #2456d8;
+  --t-red: #fde6e6;
+  --t-red-fg: #c2352e;
+  --t-amber: #fff1d6;
+  --t-amber-fg: #9a6100;
+  --t-green: #def5e6;
+  --t-green-fg: #1e7a45;
+  --t-violet: #eee6ff;
+  --t-violet-fg: #6a3fd0;
+  --t-pink: #ffe3ee;
+  --t-pink-fg: #b8246a;
+  --t-gold: #fff6d8;
+  --t-gold-fg: #7a5a00;
+  --gold-card: #fff6d8;
+  --gold-ink: #5b4300;
+  --t-grey: #f6f7f9;
+  --t-grey-fg: #5e6270;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+  --bg: #0e0f14;
+  --surface: #17181f;
+  --surface2: #262833;
+  --text: #f4f5f8;
+  --muted: #a3a7b3;
+  --blue: #2f6bff;
+  --blue-ink: #6c95ff;
+  --danger: #e5484d;
+  --card: #17181f;
+  --row: #1e2029;
+  --line: #262833;
+  --mute: #6e7280;
+  --fieldline: #2a2c36;
+  --accent-ink: #6c95ff;
+  --t-blue: #1b2a55;
+  --t-blue-fg: #8db0ff;
+  --t-red: #3a1a1c;
+  --t-red-fg: #ff8c84;
+  --t-amber: #3a2a10;
+  --t-amber-fg: #f5c46b;
+  --t-green: #123020;
+  --t-green-fg: #7ddba0;
+  --t-violet: #2a1b4f;
+  --t-violet-fg: #c4aeff;
+  --t-pink: #3a1628;
+  --t-pink-fg: #ff9cc6;
+  --t-gold: #3a3216;
+  --t-gold-fg: #f2d16b;
+  --gold-card: #2e2a10;
+  --gold-ink: #f5d76e;
+  --t-grey: #1e2029;
+  --t-grey-fg: #a3a7b3;
+  --shadow-md: 0 0 0 1px #262833;
+  --shadow-sm: 0 0 0 1px #262833;
+  }
+}
+html.dark,
+:root[data-theme="dark"] {
+  --bg: #0e0f14;
+  --surface: #17181f;
+  --surface2: #262833;
+  --text: #f4f5f8;
+  --muted: #a3a7b3;
+  --blue: #2f6bff;
+  --blue-ink: #6c95ff;
+  --danger: #e5484d;
+  --card: #17181f;
+  --row: #1e2029;
+  --line: #262833;
+  --mute: #6e7280;
+  --fieldline: #2a2c36;
+  --accent-ink: #6c95ff;
+  --t-blue: #1b2a55;
+  --t-blue-fg: #8db0ff;
+  --t-red: #3a1a1c;
+  --t-red-fg: #ff8c84;
+  --t-amber: #3a2a10;
+  --t-amber-fg: #f5c46b;
+  --t-green: #123020;
+  --t-green-fg: #7ddba0;
+  --t-violet: #2a1b4f;
+  --t-violet-fg: #c4aeff;
+  --t-pink: #3a1628;
+  --t-pink-fg: #ff9cc6;
+  --t-gold: #3a3216;
+  --t-gold-fg: #f2d16b;
+  --gold-card: #2e2a10;
+  --gold-ink: #f5d76e;
+  --t-grey: #1e2029;
+  --t-grey-fg: #a3a7b3;
+  --shadow-md: 0 0 0 1px #262833;
+  --shadow-sm: 0 0 0 1px #262833;
+}
+
+.nw-card, .card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; }
+.nw-title { font-weight: 800; }
+.nw-tag { font-size: 13px; letter-spacing: .12em; padding: 8px 14px; }
+.nw-btn { box-shadow: inset 0 0 0 1.5px var(--fieldline); }
+.nw-btn.nw-btn--on-surface { box-shadow: none; }
+.nw-btn.nw-btn--primary,
+.btn-todd--primary,
+.btn-todd.btn-dark,
+.btn-dark { background: var(--blue) !important; color: #fff !important; box-shadow: none; }
+.nw-btn.nw-btn--primary:hover:not(:disabled),
+.btn-todd--primary:hover:not(:disabled),
+.btn-todd.btn-dark:hover:not(:disabled) { background: var(--blue) !important; color: #fff !important; opacity: .9; }
+.nw-input:not(.nw-input--on-surface) { box-shadow: inset 0 0 0 1.5px var(--fieldline) !important; }
+.nw-avatar { border-radius: 28%; }
+.nw-seg { box-shadow: inset 0 0 0 1px var(--line); }
+[data-tint="gold"] { --tint: var(--t-gold); --tint-fg: var(--t-gold-fg); }
+
 /* The product mark (design_handoff_16ahead_logos) comes as a light/dark
  * pair: each spot renders both and the theme hides one. The light set's
  * black ticks vanish on dark, and inverting it turns the blue tick orange. */

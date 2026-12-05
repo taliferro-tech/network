@@ -20,6 +20,7 @@
           <span *ngIf="isPublicProfile" class="rd-pill" title="Limited fields are shown on public profiles">Public profile</span>
           <span class="rd-pill" *ngIf="contact.category">{{ contact.category | formatCategory }}</span>
           <span class="rd-pill rd-pill--status nw-tint" *ngIf="contact.status && !isPublicProfile" [attr.data-tint]="statusTint">{{ contact.status }}</span>
+          <ng-container *ngIf="!isPublicProfile"><span class="rd-pill nw-tint" *ngFor="let chip of summary.chips" [attr.data-tint]="chip.tint">{{ chip.label }}</span></ng-container>
         </div>
         <p class="rd-profession" *ngIf="contact.profession">{{ contact.profession }}</p>
         <p class="rd-address" *ngIf="contact.addresses && contact.addresses.length > 0">
@@ -60,6 +61,21 @@
       </div>
     </aside>
   </section>
+
+  <ng-container *ngIf="showAdditionalInfo && !isPublicProfile && !(userId && contact.id === userId) && summary.nextStep as step">
+    <section class="rd-next-step" data-cy="contact-next-step">
+      <p class="rd-next-step__reason">{{ step.reason }}</p>
+      <h3 class="rd-next-step__title">{{ step.title }}</h3>
+      <p class="rd-next-step__detail">{{ step.detail }}</p>
+      <div class="rd-next-step__actions">
+        <a *ngIf="step.canEmail && firstEmail" class="nw-btn nw-btn--primary" [href]="'mailto:' + firstEmail"><svg class="nw-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></svg>Email</a>
+        <a class="nw-btn rd-next-step__second" routerLink="/contact-edit" [queryParams]="{ id: contact.id }">{{ step.canEmail ? 'Add note' : 'Add an email' }}</a>
+      </div>
+    </section>
+    <dl class="rd-strip">
+      <div *ngFor="let item of summary.strip"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+    </dl>
+  </ng-container>
 
   <section class="rd-card" *ngIf="!isPublicProfile && contact.notes && contact.notes?.length && (contact.notes.length > 0)">
     <header><h3>Notes</h3><p>Recent notes and observations captured for this contact.</p></header>

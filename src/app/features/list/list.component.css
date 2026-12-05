@@ -24,6 +24,7 @@
   padding: 0 18px;
   border-radius: 999px;
   background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--fieldline);
   color: var(--muted);
 }
 
@@ -73,7 +74,7 @@
 }
 
 .cl-row:not(.cl-row--head):hover,
-.cl-row:focus-visible { background: var(--surface); outline: none; }
+.cl-row:focus-visible { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); outline: none; }
 
 .cl-row--head { padding-top: 0; padding-bottom: 6px; cursor: default; }
 

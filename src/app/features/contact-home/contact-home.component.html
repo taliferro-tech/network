@@ -42,15 +42,12 @@
   </div>
   <header class="rel-top" *ngIf="!isEmbedded" data-demo="contact-command-deck">
     <div>
-      <span class="nw-tag">16Ahead command deck</span>
-      <h1 class="nw-title" data-cy="home-greeting">{{ greeting || 'Relationships' }}</h1>
+      <span class="nw-tag">Command deck</span>
+      <p class="rel-greet" *ngIf="greeting" data-cy="home-greeting">{{ greeting }}</p>
+      <h1 class="nw-title rel-headline">{{ isLoggedIn ? 'Your network is' : 'Preview: your network is' }}<br><em>{{ momentumScore }}% healthy.</em></h1>
       <p class="nw-sub">{{ greeting ? quietLine : isLoggedIn
-        ? 'Diagnose relationship pain, watch 16Ahead treat it, and see which contacts are moving back toward momentum.'
+        ? 'See who needs attention, let 16Ahead treat it, and watch contacts move back toward momentum.'
         : 'Preview how 16Ahead diagnoses relationship pain, treats it, and proves relief once your relationship graph is connected.' }}</p>
-    </div>
-    <div class="rel-score">
-      <span class="nw-eyebrow">{{ isLoggedIn ? 'Network health' : 'Preview health' }}</span>
-      <strong>{{ momentumScore }}%</strong>
     </div>
   </header>
 
@@ -95,10 +92,11 @@
   </ng-container>
 
   <section class="rel-health" aria-label="Business health" data-demo="network-health-panel">
-    <article class="rel-meter" *ngFor="let meter of healthMeters; let i = index; trackBy: trackById" [attr.data-demo]="i === 0 ? 'network-health-first-card' : null">
-      <span class="nw-ring" [style.--v]="pct(meter.value, meter.max)" [attr.data-tier]="isLoggedIn ? tier(pct(meter.value, meter.max)) : 'blue'"><span>{{ meter.value }}%</span></span>
-      <h2 class="nw-eyebrow">{{ meter.label }}</h2>
+    <article class="rel-meter nw-tint" *ngFor="let meter of healthMeters; let i = index; trackBy: trackById" [attr.data-tint]="meter.tint" [attr.data-demo]="i === 0 ? 'network-health-first-card' : null">
+      <h2 class="rel-meter__label">{{ meter.label }}</h2>
+      <strong class="rel-meter__value">{{ meter.value }}%</strong>
       <p>{{ meter.detail }}</p>
+      <span class="rel-meter__bar" aria-hidden="true"><i [style.width.%]="meter.value"></i></span>
     </article>
   </section>
 

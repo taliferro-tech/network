@@ -20,6 +20,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { Contact } from '../models/contact.model';
+import { isSystemCheckContact } from '../shared/system-check-contact';
 
 /**
  * Trimmed, Firestore-direct data layer for the standalone Network app -
@@ -47,7 +48,7 @@ export class NetworkDataService {
   async getRecentContacts ( tenantId: string, limitTo = 5 ): Promise<Contact[]> {
     const q = query( this.contactsRef( tenantId ), orderBy( 'lastUpdated', 'desc' ), limit( limitTo ) );
     const snap = await getDocs( q );
-    return snap.docs.map( ( d ) => ( { ...( d.data() as any ), id: d.id } ) as Contact );
+    return snap.docs.map( ( d ) => ( { ...( d.data() as any ), id: d.id } ) as Contact ).filter( ( c ) => !isSystemCheckContact( c ) );
   }
 
   /**
@@ -188,7 +189,7 @@ export class NetworkDataService {
   async getContactRows (): Promise<Contact[]> {
     const response = await firstValueFrom( this.http.get<{ data?: { contacts?: Contact[] } }>(
       `${environment.backendURL}/network/contact-rows` ) );
-    return response?.data?.contacts || [];
+    return ( response?.data?.contacts || [] ).filter( ( c ) => !isSystemCheckContact( c ) );
   }
 
   /**
@@ -239,7 +240,7 @@ export class NetworkDataService {
     snaps.forEach( ( snap ) => snap.docs.forEach( ( d ) => {
       if ( !byId.has( d.id ) ) byId.set( d.id, { ...( d.data() as any ), id: d.id } as Contact );
     } ) );
-    return Array.from( byId.values() );
+    return Array.from( byId.values() ).filter( ( c ) => !isSystemCheckContact( c ) );
   }
 }
 
