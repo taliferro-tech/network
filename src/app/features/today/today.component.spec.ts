@@ -30,6 +30,18 @@ describe( 'buildTodayView', () => {
     expect( v.addedToday[0] ).toEqual( jasmine.objectContaining( { chip: 'Important', chipTint: 'gold', line: 'Initech' } ) );
   } );
 
+  it( 'shows suggestions only when there are some, or the profile hint', () => {
+    expect( buildTodayView( base ).suggestions ).toBe( 'off' );
+    expect( buildTodayView( { ...base, suggestions: { status: 'off', items: [] } } ).suggestions ).toBe( 'off' );
+    expect( buildTodayView( { ...base, suggestions: { status: 'no_profile', items: [], hint: 'Add your city' } } ).suggestions ).toBe( 'hint' );
+    const v = buildTodayView( { ...base, suggestions: { status: 'ready', items: [{
+      placeId: 'p1', name: 'Bread Co', category: 'Bakery', city: 'Tacoma', state: 'WA', address: '', website: 'https://bread.com',
+      domain: 'bread.com', phone: '', rating: 4.6, ratingCount: 10, why: 'Bakery in Tacoma, like 4 of your contacts', savedContactId: null,
+    }] } } );
+    expect( v.suggestions ).toBe( 'list' );
+    expect( v.suggested[0] ).toEqual( jasmine.objectContaining( { name: 'Bread Co', line: 'Bakery · Tacoma, WA · bread.com', contactId: null } ) );
+  } );
+
   it( 'writes the date from the server day, not the browser clock', () => {
     expect( buildTodayView( base ).dateLine ).toContain( '5' );
   } );

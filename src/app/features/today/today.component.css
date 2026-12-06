@@ -58,7 +58,13 @@
 .td-chip { flex: none; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .td-more { justify-self: start; font-size: 15px; font-weight: 700; color: var(--accent-ink); text-decoration: none; }
 
+.td-sug { align-items: flex-start; }
+.td-sug__actions { display: flex; flex: none; gap: 8px; align-items: center; }
+.td-sug__error { color: var(--red, #c0392b) !important; }
+
 @media (max-width: 760px) {
+  .td-sug { flex-direction: column; }
+  .td-sug__actions { width: 100%; }
   .td { gap: 14px; }
   .td-top .nw-tag { font-size: 11px; padding: 6px 10px; margin-bottom: 10px; }
   .td-title { font-size: 38px; }

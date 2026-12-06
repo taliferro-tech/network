@@ -3,11 +3,23 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NetworkAuthService } from '../../services/network-auth.service';
-import { NetworkToday, NetworkTodayService } from '../../services/network-today.service';
+import { NetworkToday, NetworkTodayService, TodaySuggestion } from '../../services/network-today.service';
 
 import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 export interface TodayTile { label: string; value: number; detail: string; tint: string; }
 export interface TodayRow { contactId: string; number: number; name: string; line: string; snippet: string; chip: string; chipTint: string; }
+export interface SuggestionRow {
+  placeId: string;
+  name: string;
+  /** "Bakery · Tacoma, WA · bread.com" */
+  line: string;
+  why: string;
+  website: string;
+  /** set once saved */
+  contactId: string | null;
+  busy: boolean;
+  error: string;
+}
 export interface TodayView {
   dateLine: string;
   tiles: TodayTile[];
@@ -15,6 +27,20 @@ export interface TodayView {
   firstEmails: TodayRow[];
   firstEmailsMore: number;
   addedToday: TodayRow[];
+  /** off: the section is hidden (no Network plan or nothing to show). */
+  suggestions: 'off' | 'hint' | 'list';
+  suggestionHint: string;
+  suggestionHintUrl: string;
+  suggested: SuggestionRow[];
+}
+
+export function toSuggestionRow ( s: TodaySuggestion ): SuggestionRow {
+  const place = [s.city, s.state].filter( Boolean ).join( ', ' );
+  return {
+    placeId: s.placeId, name: s.name, why: s.why, website: s.website,
+    line: [s.category, place, s.domain].filter( Boolean ).join( ' · ' ),
+    contactId: s.savedContactId || null, busy: false, error: '',
+  };
 }
 
 const plural = ( n: number, one: string, many: string ) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
@@ -27,6 +53,8 @@ const snippet = ( text: string ) => {
 /** Everything the page shows, worked out once per load (no work in the template). */
 export function buildTodayView ( today: NetworkToday, now = new Date() ): TodayView {
   const c = today.counts;
+  const sug = today.suggestions;
+  const suggested = sug && sug.status === 'ready' ? sug.items.map( toSuggestionRow ) : [];
   const [y, m, d] = ( today.date || '' ).split( '-' ).map( Number );
   const day = y && m && d ? new Date( y, m - 1, d ) : now;
   return {
@@ -54,6 +82,10 @@ export function buildTodayView ( today: NetworkToday, now = new Date() ): TodayV
       snippet: '', chip: p.important ? 'Important' : p.email ? 'Has email' : 'No email',
       chipTint: p.important ? 'gold' : p.email ? 'green' : 'grey',
     } ) ),
+    suggestions: suggested.length ? 'list' : sug && sug.status === 'no_profile' ? 'hint' : 'off',
+    suggestionHint: sug?.hint || '',
+    suggestionHintUrl: sug?.hintUrl || 'https://app.16ahead.com/update-profile',
+    suggested,
   };
 }
 
@@ -108,6 +140,41 @@ export class TodayComponent implements OnInit, OnDestroy {
       this.state = 'error';
     }
     this.cdr.markForCheck();
+  }
+
+  /** "Save to Network". */
+  async save ( row: SuggestionRow ): Promise<void> {
+    if ( row.busy || row.contactId ) return;
+    this.patch( row.placeId, { busy: true, error: '' } );
+    try {
+      const contactId = await this.service.saveSuggestion( row.placeId );
+      this.patch( row.placeId, { busy: false, contactId } );
+    } catch {
+      this.patch( row.placeId, { busy: false, error: 'Couldn’t save that. Try again.' } );
+    }
+  }
+
+  /** "Skip": gone for good. */
+  async skip ( row: SuggestionRow ): Promise<void> {
+    if ( row.busy || !this.view ) return;
+    this.patch( row.placeId, { busy: true, error: '' } );
+    try {
+      await this.service.skipSuggestion( row.placeId );
+      if ( this.view ) this.view = { ...this.view, suggested: this.view.suggested.filter( ( r ) => r.placeId !== row.placeId ) };
+      this.cdr.markForCheck();
+    } catch {
+      this.patch( row.placeId, { busy: false, error: 'Couldn’t skip that. Try again.' } );
+    }
+  }
+
+  private patch ( placeId: string, change: Partial<SuggestionRow> ): void {
+    if ( !this.view ) return;
+    this.view = { ...this.view, suggested: this.view.suggested.map( ( r ) => r.placeId === placeId ? { ...r, ...change } : r ) };
+    this.cdr.markForCheck();
+  }
+
+  trackSuggestion ( _index: number, row: SuggestionRow ): string {
+    return row.placeId;
   }
 
   trackRow ( _index: number, row: TodayRow ): string {

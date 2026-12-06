@@ -55,6 +55,29 @@
       <a class="td-more" *ngIf="v.firstEmailsMore" routerLink="/contact-list">+{{ v.firstEmailsMore | number }} more in Contacts</a>
     </section>
 
+    <section class="nw-card td-card" aria-labelledby="td-suggested" data-cy="today-suggested" *ngIf="v.suggestions !== 'off'">
+      <h2 id="td-suggested">Suggested for you</h2>
+      <ng-container *ngIf="v.suggestions === 'list'">
+        <p class="td-hint">Local businesses that fit who you work with. Five new ones a day.</p>
+        <div class="td-row td-sug" *ngFor="let row of v.suggested; trackBy: trackSuggestion">
+          <span class="td-row__body">
+            <strong>{{ row.name }}</strong>
+            <small>{{ row.line }}</small>
+            <em>{{ row.why }}</em>
+            <em class="td-sug__error" *ngIf="row.error" role="alert">{{ row.error }}</em>
+          </span>
+          <span class="td-sug__actions">
+            <a class="nw-btn" *ngIf="row.contactId" [routerLink]="['/contact', row.contactId]">Saved · Open</a>
+            <ng-container *ngIf="!row.contactId">
+              <button type="button" class="nw-btn nw-btn--primary" [disabled]="row.busy" (click)="save(row)">Save to Network</button>
+              <button type="button" class="nw-btn" [disabled]="row.busy" (click)="skip(row)">Skip</button>
+            </ng-container>
+          </span>
+        </div>
+      </ng-container>
+      <p class="td-none" *ngIf="v.suggestions === 'hint'">{{ v.suggestionHint }} <a [href]="v.suggestionHintUrl">Open your profile</a></p>
+    </section>
+
     <section class="nw-card td-card" aria-labelledby="td-added" data-cy="today-added">
       <h2 id="td-added">Added today</h2>
       <p class="td-none" *ngIf="!v.addedToday.length">No new contacts today. <a routerLink="/contact-edit">Add one</a> or <a routerLink="/contact-import">import a list</a>.</p>
