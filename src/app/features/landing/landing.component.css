@@ -75,14 +75,20 @@
 .nl-store {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   height: 52px;
-  padding: 0 24px;
+  padding: 0 22px;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  transition: filter .16s ease;
 }
+.nl-store:hover { filter: brightness(.9); }
+.nl-store__apple { width: 18px; height: 22px; }
+.nl-store span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.nl-store small { font-size: 10px; }
+.nl-store strong { font-size: 16px; font-weight: 700; }
 
 /* Kept for people who look for it; the header also has Pricing. */
 .nl-pricing { margin-left: 4px; color: var(--muted); font-size: 15px; font-weight: 600; }
