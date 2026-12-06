@@ -9,7 +9,9 @@ import { NetworkDataService } from '../../services/network-data.service';
 import { CONTACT_ANGLES } from '../contact-angle/contact-angle';
 import { WriteActionDirective } from '../write-access/write-action.directive';
 
-interface EmailCheck { email: string; state: 'ok' | 'blocked' | 'unchecked'; label: string; }
+import { EmailCheck, emailChecks } from './email-check';
+
+export { emailChecks } from './email-check';
 
 /**
  * Under a contact (Ty, 2026-12-01): why they're here (Angle, which drafts follow), the Enrich and Fix the data
@@ -120,18 +122,4 @@ function when ( iso: string | undefined, word: string ): string {
 
 function fieldName ( key: string ): string {
   return ( { firstName: 'first name', middleName: 'middle name', lastName: 'last name', jobTitle: 'job title', phoneNumbers: 'phone numbers', addresses: 'addresses', company: 'company', email: 'email', profession: 'profession', title: 'title' } as Record<string, string> )[key] || key;
-}
-
-/** Same reading as the server's networkContactActions.emailStatus: the nightly verdict, nothing new. */
-export function emailChecks ( c: Contact ): EmailCheck[] {
-  const list: any[] = Array.isArray( c.emailAddresses ) ? c.emailAddresses as any[] : [];
-  return list.filter( ( e ) => e && e.emailAddress ).map( ( e ) => {
-    const reason = e.blockedReason || ( c as any ).emailBlockedReason || '';
-    if ( e.blocked ) return { email: e.emailAddress, state: 'blocked' as const, label: `Can't email${ reason ? `: ${ reason }` : '' }` };
-    if ( e.checked ) {
-      const day = e.dateChecked ? new Date( e.dateChecked ).toLocaleDateString( 'en-US', { month: 'short', day: 'numeric' } ) : '';
-      return { email: e.emailAddress, state: 'ok' as const, label: `Checked${ day ? ` ${ day }` : '' }` };
-    }
-    return { email: e.emailAddress, state: 'unchecked' as const, label: 'Not checked yet. Addresses are checked overnight.' };
-  } );
 }

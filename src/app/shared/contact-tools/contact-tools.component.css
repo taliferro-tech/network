@@ -21,4 +21,5 @@
 .ct-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
 .ct-check[data-state="ok"] .ct-dot { background: #1f9d55; }
 .ct-check[data-state="blocked"] .ct-dot { background: #d6336c; }
+.ct-check[data-state="unconfirmed"] .ct-dot { background: #e0a100; }
 @media (max-width: 600px) { .ct-card { padding: 18px; border-radius: 22px; } .ct-note { flex-direction: column; } }

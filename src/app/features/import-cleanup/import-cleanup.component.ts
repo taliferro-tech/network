@@ -123,7 +123,7 @@ export class ImportCleanupComponent implements OnInit, OnDestroy {
   get subline (): string {
     if ( this.failed ) return 'Your contacts are in. 16Ahead will retry tonight, and the setup checklist shows where it’s up to.';
     if ( this.counts.deferred ) {
-      return `16Ahead checks up to ${this.state?.batch.dailyLimit || 25} emails a day. The rest are checked tonight, and the setup checklist keeps count.`;
+      return `16Ahead checks up to ${this.state?.batch.dailyLimit || 200} emails a day. The rest are checked tonight, and the setup checklist keeps count.`;
     }
     return 'You can leave this page. 16Ahead keeps going and the setup checklist shows where it’s up to.';
   }
