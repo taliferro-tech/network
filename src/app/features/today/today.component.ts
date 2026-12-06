@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { NetworkAuthService } from '../../services/network-auth.service';
 import { NetworkToday, NetworkTodayService } from '../../services/network-today.service';
 
+import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 export interface TodayTile { label: string; value: number; detail: string; tint: string; }
 export interface TodayRow { contactId: string; number: number; name: string; line: string; snippet: string; chip: string; chipTint: string; }
 export interface TodayView {
@@ -63,7 +64,7 @@ export function buildTodayView ( today: NetworkToday, now = new Date() ): TodayV
 @Component( {
   selector: 'app-today',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SaPreloaderComponent],
   templateUrl: './today.component.html',
   styleUrl: './today.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

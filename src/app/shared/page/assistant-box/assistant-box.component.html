@@ -83,7 +83,7 @@
         <div class="ios-row d-flex align-items-center w-100 gap-2">
           <input #inputRef [(ngModel)]="assistantPrompt" (ngModelChange)="onPromptChange($event)" (keydown.enter)="askAssistant()" class="ios-input w100" autocomplete="off" [disabled]="isLoading" [placeholder]="placeholder" />
           <button type="button" class="btn-todd" (click)="askAssistant()" [disabled]="isLoading">
-            <span *ngIf="isLoading"><i class="fa-solid fa-spinner fa-spin"></i></span>
+            <span *ngIf="isLoading"><sa-preloader mode="spinner"></sa-preloader></span>
             <span *ngIf="!isLoading"><i class="fa-solid fa-arrow-up"></i></span>
           </button>
           <button *ngIf="!PRODUCTION" type="button" class="btn-todd assistant-btn-delete" (click)="resetConversation()"><i class="fa-regular fa-trash-can"></i></button>

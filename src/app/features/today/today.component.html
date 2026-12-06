@@ -6,7 +6,7 @@
     <p class="nw-sub" *ngIf="view">{{ view.dateLine }}</p>
   </header>
 
-  <p class="td-note" *ngIf="state === 'loading'" role="status">Loading…</p>
+  <sa-preloader *ngIf="state === 'loading'" mode="inline" status="Loading Today…" detail="Who to reach, first emails and new contacts"></sa-preloader>
 
   <section class="nw-card td-empty" *ngIf="state === 'signed-out'" data-cy="today-signed-out">
     <h2>Sign in to see today’s people</h2>

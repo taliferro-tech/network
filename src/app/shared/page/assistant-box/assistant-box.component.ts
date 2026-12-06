@@ -15,6 +15,7 @@ import { NetworkAssistantSignalService } from '../../../services/network-assista
 import { AssistantUiService } from '../../../services/assistant-ui.service';
 import { AssistantMissionComponent, AssistantMissionsService } from '../../missions/assistant-missions';
 
+import { SaPreloaderComponent } from '../../sa-preloader/sa-preloader.component';
 // role 'mission': a Mission the assistant started from this ask, shown in place (missionId).
 type ChatMsg = { role: 'user' | 'assistant' | 'mission'; content: string; missionId?: string; };
 
@@ -30,7 +31,7 @@ type ChatMsg = { role: 'user' | 'assistant' | 'mission'; content: string; missio
 @Component( {
     selector: 'app-assistant-box',
     standalone: true,
-    imports: [CommonModule, FormsModule, AssistantMissionComponent],
+    imports: [SaPreloaderComponent, CommonModule, FormsModule, AssistantMissionComponent],
     templateUrl: './assistant-box.component.html',
     styleUrls: ['./assistant-box.component.css']
 } )
