@@ -43,6 +43,7 @@
         <button type="button" role="tab" [class.is-on]="view === 'marked'" [attr.aria-selected]="view === 'marked'" (click)="setView('marked')" data-cy="view-marked">
           Marked for deletion <span class="cl-count">{{ markedCount | number }}</span>
         </button>
+        <a role="tab" routerLink="/duplicates" data-cy="view-duplicates">Possible duplicates</a>
       </div>
       <p class="cl-views__note" *ngIf="view === 'cantEmail'">No address, an address the email check blocked, or a sample. Select them and delete to move them to Deleted Contacts.</p>
       <p class="cl-views__note" *ngIf="view === 'marked'">Marked Deleted in TODD, or flagged as not engaged. Select them and delete to move them to Deleted Contacts.</p>

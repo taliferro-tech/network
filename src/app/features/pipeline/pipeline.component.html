@@ -15,6 +15,14 @@
         <span class="nw-ring" [style.--v]="meter.ring" [attr.data-tier]="meter.tier"><span></span></span>
         <div><strong>{{ meter.pct }}%</strong><small>{{ meter.label }}</small></div>
       </div>
+      <ng-container *ngIf="hasDealValues">
+        <div class="pl-chip pl-chip--money" title="Deal values in every stage except Post-Sale and Closed Won" data-cy="pipeline-open-value">
+          <div><strong>{{ openPipelineText }}</strong><small>Open pipeline</small></div>
+        </div>
+        <div class="pl-chip pl-chip--money" title="Deal values in Closed Won" data-cy="pipeline-won-value">
+          <div><strong>{{ wonText }}</strong><small>Won</small></div>
+        </div>
+      </ng-container>
     </div>
   </header>
 
@@ -39,13 +47,14 @@
           <header>
             <h2>{{ stage.name }}</h2>
             <span class="pl-count">{{ stage.contacts.length }}</span>
+            <span class="pl-total" *ngIf="stage.total" data-cy="pipeline-lane-total">{{ stage.total }}</span>
           </header>
           <div class="pl-cards">
             <div class="pl-card-wrap" *ngFor="let card of stage.shown; trackBy: trackCard" [attr.data-contact-id]="card.id" data-cy="pipeline-card">
               <div class="pl-card">
                 <button type="button" class="pl-open" (click)="openContact(card.contact)">
                   <span class="nw-avatar" [attr.data-tint]="stage.tint">{{ card.initials }}</span>
-                  <span class="pl-who"><strong>{{ card.name }}</strong><small>{{ card.company }}</small></span>
+                  <span class="pl-who"><strong>{{ card.name }}</strong><small>{{ card.company }}<ng-container *ngIf="card.value"> · {{ card.value }}</ng-container></small></span>
                 </button>
                 <button type="button" class="pl-move" [attr.aria-expanded]="movePickerFor === card.id" [attr.aria-label]="'Move ' + card.name + ' to another stage'" (click)="toggleMove($event, card.contact)" data-cy="pipeline-move">
                   Move <svg class="nw-icon" viewBox="0 0 24 24" aria-hidden="true" [class.is-open]="movePickerFor === card.id"><path d="m9 18 6-6-6-6"/></svg>

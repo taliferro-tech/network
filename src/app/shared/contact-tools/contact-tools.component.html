@@ -13,6 +13,15 @@
     </div>
   </div>
 
+  <div class="ct-card" data-cy="contact-deal">
+    <header><h3>Deal value</h3><p>What this relationship could be worth. Pipeline adds these up by stage.</p></header>
+    <div class="ct-note">
+      <input class="nw-input" type="text" inputmode="decimal" maxlength="16" [(ngModel)]="dealText" (ngModelChange)="onDealInput($event)" (keydown.enter)="saveDeal()" placeholder="$0" aria-label="Deal value in US dollars" data-cy="contact-deal-input" />
+      <button type="button" class="nw-btn" *ngIf="dealChanged" appWriteAction="save the deal value" (click)="saveDeal()" [disabled]="!!busy" data-cy="contact-deal-save">Save</button>
+    </div>
+    <p class="ct-msg" *ngIf="dealMessage" [class.is-error]="dealIsError" role="status">{{ dealMessage }}</p>
+  </div>
+
   <div class="ct-card">
     <header><h3>Data</h3><p>Fill in the company, or put each piece of information in the right field.</p></header>
     <div class="ct-actions">

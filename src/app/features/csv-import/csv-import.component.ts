@@ -392,10 +392,20 @@ export class CsvImportComponent implements OnInit, OnDestroy {
       const contacts = batchId
         ? this.contacts.map( ( contact ) => ( { ...contact, importBatchId: batchId } ) )
         : this.contacts;
-      const results = await this.dataService.uploadContacts( this.tenantId, contacts );
+      // Someone already in Network (same email) is updated, not added twice.
+      let existing = new Map<string, string>();
+      try {
+        existing = await this.dataService.emailIndex();
+      } catch ( error ) {
+        console.warn( '[CsvImport] could not read existing emails; importing every row as new', error );
+      }
+      const results = await this.dataService.uploadContacts( this.tenantId, contacts, existing );
       this.lastImportSuccessCount = results.successCount;
       this.lastImportFailureCount = results.failureCount;
       this.soundService.playSound( 'finished' );
+      if ( results.updatedCount ) {
+        this.notificationService.show( 'Already in Network', `${results.updatedCount} ${results.updatedCount === 1 ? 'person was' : 'people were'} already in Network, so we updated them instead of adding them twice.`, 'info' );
+      }
       if ( batchId && results.successCount > 0 ) {
         try {
           await this.importService.start( batchId );
@@ -407,7 +417,7 @@ export class CsvImportComponent implements OnInit, OnDestroy {
         }
       }
       this.importCompleted = true;
-      this.message = `Complete. ${results.successCount} imported${results.failureCount ? `, ${results.failureCount} failed` : ''}.`;
+      this.message = `Complete. ${results.successCount} imported${results.updatedCount ? `, ${results.updatedCount} already in Network (updated)` : ''}${results.failureCount ? `, ${results.failureCount} failed` : ''}.`;
       void this.onboarding.refresh();
     } catch ( error: any ) {
       this.message = error?.message || 'Unable to import contacts.';

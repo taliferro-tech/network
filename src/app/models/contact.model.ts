@@ -96,6 +96,8 @@ export interface Contact {
   angle?: string;
   /** The owner's one line on the angle ("our new accountant, maybe"). */
   angleNote?: string;
+  /** Optional deal value in USD (Pipeline lane totals and "Open pipeline"). */
+  dealValue?: number | null;
   emailStage?: string;
   nickname?: string;
   birthday?: string;

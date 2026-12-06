@@ -43,6 +43,12 @@ export class ContactToolsComponent implements OnChanges {
   messageIsError = false;
   enrichedLabel = '';
   fixedLabel = '';
+  /** Deal value as typed, the last saved value ('' = none), and whether they differ. */
+  dealText = '';
+  dealSaved = '';
+  dealChanged = false;
+  dealMessage = '';
+  dealIsError = false;
 
   ngOnChanges (): void {
     const c = this.contact;
@@ -50,6 +56,10 @@ export class ContactToolsComponent implements OnChanges {
     if ( this.busy !== 'angle' ) {
       this.angle = c.angle || '';
       if ( this.noteSaved === ( this.note || '' ) || !this.note ) { this.note = c.angleNote || ''; this.noteSaved = this.note; }
+    }
+    if ( !this.dealChanged ) {
+      this.dealSaved = dealToText( ( c as any ).dealValue );
+      this.dealText = this.dealSaved ? `$${ Number( this.dealSaved ).toLocaleString( 'en-US' ) }` : '';
     }
     this.emailChecks = emailChecks( c );
     this.enrichedLabel = when( ( c as any ).lastEnriched, 'Enriched' );
@@ -87,6 +97,36 @@ export class ContactToolsComponent implements OnChanges {
     }
   }
 
+  onDealInput ( text: string ): void {
+    this.dealChanged = dealToText( text ) !== this.dealSaved || ( !!( text || '' ).trim() && !dealToText( text ) );
+    this.dealMessage = '';
+  }
+
+  async saveDeal (): Promise<void> {
+    if ( !this.contact || this.busy || !this.dealChanged ) return;
+    const raw = ( this.dealText || '' ).trim();
+    const normalized = dealToText( raw );
+    if ( raw && !normalized ) {
+      this.dealMessage = 'Type an amount, like 5000.';
+      this.dealIsError = true;
+      return;
+    }
+    this.busy = 'angle';
+    try {
+      await this.data.updateContact( this.tenantId, this.contact.id, { dealValue: normalized ? Number( normalized ) : null } );
+      this.dealSaved = normalized;
+      this.dealChanged = false;
+      this.dealText = normalized ? `$${ Number( normalized ).toLocaleString( 'en-US' ) }` : '';
+      this.dealMessage = normalized ? 'Saved. Pipeline counts it.' : 'Deal value cleared.';
+      this.dealIsError = false;
+    } catch {
+      this.dealMessage = "Couldn't save that. Try again.";
+      this.dealIsError = true;
+    } finally {
+      this.busy = '';
+    }
+  }
+
   async run ( action: 'enrich' | 'fix' ): Promise<void> {
     if ( !this.contact || this.busy ) return;
     this.busy = action;
@@ -112,6 +152,15 @@ export class ContactToolsComponent implements OnChanges {
     this.message = text;
     this.messageIsError = isError;
   }
+}
+
+/** Any typed or stored amount as plain digits ("12500" or "99.5"); '' when empty or not a number. */
+export function dealToText ( value: unknown ): string {
+  if ( value === null || value === undefined ) return '';
+  const cleaned = String( value ).replace( /[$,\s]/g, '' );
+  if ( !cleaned ) return '';
+  const n = Number( cleaned );
+  return Number.isFinite( n ) && n >= 0 ? String( Math.round( n * 100 ) / 100 ) : '';
 }
 
 function when ( iso: string | undefined, word: string ): string {

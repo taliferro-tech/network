@@ -23,6 +23,8 @@
 .pl-chip .nw-ring { --size: 44px; --inset: 5px; }
 .pl-chip strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.1; }
 .pl-chip small { font-size: 13px; color: var(--muted); }
+.pl-chip--money { padding-left: 18px; }
+.pl-total { order: 3; font-size: 13px; font-weight: 700; color: var(--muted); }
 
 .pl-empty { margin: 0; padding: 40px 0; color: var(--muted); text-align: center; }
 .pl-stage { display: none; }
@@ -51,7 +53,8 @@
 }
 
 .pl-lane > header { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 4px; }
-.pl-lane h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.pl-lane h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
+.pl-lane > header { gap: 8px; }
 
 .pl-count {
   padding: 3px 10px;
@@ -125,6 +128,7 @@
   .pl { padding-left: 16px; }
   .pl > :not(.pl-board) { margin-right: 16px; }
   .pl-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .pl-chip--money { padding-left: 10px; }
   .pl-chip { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; border-radius: 18px; }
   .pl-chip .nw-ring { --size: 32px; --inset: 4px; }
   .pl-chip strong { font-size: 16px; }

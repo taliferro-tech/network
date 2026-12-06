@@ -70,30 +70,55 @@ export class NetworkDataService {
    * contacts by matching fields - every row becomes a new document. Writes
    * are chunked to stay under Firestore's 500-operation batch limit.
    */
-  async uploadContacts ( tenantId: string, contacts: Partial<Contact>[] ): Promise<{ successCount: number; failureCount: number; skippedCount: number }> {
+  async uploadContacts ( tenantId: string, contacts: Partial<Contact>[], existingByEmail: Map<string, string> = new Map() ): Promise<{ successCount: number; failureCount: number; skippedCount: number; updatedCount: number }> {
     const ref = this.contactsRef( tenantId );
     const chunkSize = 450;
     let successCount = 0;
     let failureCount = 0;
+    let updatedCount = 0;
+    // Emails seen in this file too, so the same person twice in one CSV becomes one contact.
+    const known = new Map( existingByEmail );
 
     for ( let i = 0; i < contacts.length; i += chunkSize ) {
       const chunk = contacts.slice( i, i + chunkSize );
       const batch = writeBatch( this.firestore );
+      let added = 0;
+      let updated = 0;
 
       chunk.forEach( ( contact ) => {
+        const emails = contactEmails( contact );
+        const match = emails.map( ( email ) => known.get( email ) ).find( Boolean );
+        if ( match ) {
+          // Already in Network: fill in what the row adds, never replace their emails
+          // (each one carries its saved nightly check).
+          batch.set( doc( ref, match ), importUpdate( contact ), { merge: true } );
+          updated += 1;
+          return;
+        }
         const docRef = doc( ref );
         batch.set( docRef, { ...contact, id: docRef.id } );
+        emails.forEach( ( email ) => { if ( !known.has( email ) ) known.set( email, docRef.id ); } );
+        added += 1;
       } );
 
       try {
         await batch.commit();
-        successCount += chunk.length;
+        successCount += added;
+        updatedCount += updated;
       } catch {
         failureCount += chunk.length;
       }
     }
 
-    return { successCount, failureCount, skippedCount: 0 };
+    return { successCount, failureCount, skippedCount: 0, updatedCount };
+  }
+
+  /** CSV import: the contact id behind each email already in Network (lowercased). */
+  async emailIndex (): Promise<Map<string, string>> {
+    const rows = await this.getContactRows();
+    const map = new Map<string, string>();
+    rows.forEach( ( row ) => contactEmails( row ).forEach( ( email ) => { if ( !map.has( email ) ) map.set( email, row.id ); } ) );
+    return map;
   }
 
   /** Mirrors DataService.getContactFullByIdOnce(contactId, user). */
@@ -254,4 +279,26 @@ function stripUndefined<T> ( value: T ): T {
     ) as T;
   }
   return value;
+}
+
+/** A contact's email addresses, lowercased. */
+export function contactEmails ( contact: Partial<Contact> ): string[] {
+  const list = Array.isArray( ( contact as any )?.emailAddresses ) ? ( contact as any ).emailAddresses : [];
+  const flat = typeof ( contact as any )?.email === 'string' ? [{ emailAddress: ( contact as any ).email }] : [];
+  return [...list, ...flat]
+    .map( ( entry: any ) => String( entry?.emailAddress || '' ).trim().toLowerCase() )
+    .filter( ( email: string ) => email.includes( '@' ) );
+}
+
+/** What an import row may change on a contact that's already there: non-empty fields, never emails or the id. */
+export function importUpdate ( contact: Partial<Contact> ): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  Object.entries( contact || {} ).forEach( ( [key, value] ) => {
+    if ( ['id', 'emailAddresses', 'email', 'dateAdded', 'createdAt'].includes( key ) ) return;
+    if ( value === undefined || value === null || value === '' ) return;
+    if ( Array.isArray( value ) && !value.length ) return;
+    out[key] = value;
+  } );
+  out['lastUpdated'] = new Date().toISOString();
+  return out;
 }

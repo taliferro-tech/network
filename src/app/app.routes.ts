@@ -119,6 +119,12 @@ export const routes: Routes = [
       import( './features/list/list.component' ).then( ( m ) => m.ListComponent ),
   },
   {
+    // Possible duplicates (2026-12-05): pairs side by side, Merge / Not the same person.
+    path: 'duplicates',
+    loadComponent: () =>
+      import( './features/duplicates/duplicates.component' ).then( ( m ) => m.DuplicatesComponent ),
+  },
+  {
     path: 'contact/:id',
     loadComponent: () =>
       import( './features/view/view.component' ).then( ( m ) => m.ViewComponent ),

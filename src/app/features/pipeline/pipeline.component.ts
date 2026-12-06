@@ -24,6 +24,8 @@ interface PipelineCard {
   name: string;
   initials: string;
   company: string;
+  /** "$4,000" when the contact has a deal value, else ''. */
+  value: string;
 }
 
 interface PipelineStage {
@@ -34,6 +36,8 @@ interface PipelineStage {
   /** The first `limit` cards - what's drawn; a lane can hold thousands. */
   shown: PipelineCard[];
   limit: number;
+  /** Sum of the lane's deal values, as text ("$12,500"); '' when none has a value. */
+  total: string;
 }
 
 interface PipelineHealthMeter {
@@ -52,6 +56,20 @@ const LANE_PAGE_SIZE = 50;
 
 const EARLY_STAGES = ['Lead Generation', 'Qualification'];
 const LATE_STAGES = ['Negotiation', 'Closing', 'Post-Sale', 'Closed Won'];
+/** Stages whose deals are done: everything else counts as open pipeline. */
+const DONE_STAGES = ['Post-Sale', 'Closed Won'];
+
+const USD = new Intl.NumberFormat( 'en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } );
+
+/** A stored deal value as a number, or 0 when unset. */
+export function dealAmount ( contact: Contact ): number {
+  const n = Number( contact?.dealValue );
+  return Number.isFinite( n ) && n > 0 ? n : 0;
+}
+
+export function formatUsd ( amount: number ): string {
+  return USD.format( Math.round( amount ) );
+}
 
 /**
  * Ground-up rewrite, not a trim, of features/contact/deal-flow-dashboard
@@ -122,6 +140,10 @@ export class PipelineComponent implements OnInit, OnDestroy {
   healthMeters: PipelineHealthMeter[] = [];
   momentumScore = 0;
   closedWonCount = 0;
+  /** Money chips, shown only once at least one contact has a deal value. */
+  hasDealValues = false;
+  openPipelineText = '';
+  wonText = '';
 
   /** Phone: which single lane to show (picked with the stage chooser). */
   mobileStage = '';
@@ -180,6 +202,8 @@ export class PipelineComponent implements OnInit, OnDestroy {
         pipelineContactCount: this.pipelineContactCount,
         momentumScore: this.momentumScore,
         closedWonCount: this.closedWonCount,
+        openPipeline: this.hasDealValues ? this.openPipelineText : null,
+        won: this.hasDealValues ? this.wonText : null,
       },
     } );
   }
@@ -193,8 +217,14 @@ export class PipelineComponent implements OnInit, OnDestroy {
       const inStage = validContacts.filter( ( contact ) => contact.status === name );
       const cards = inStage.map( ( contact ) => this.toCard( contact ) );
       const limit = previous.get( name ) || LANE_PAGE_SIZE;
-      return { name, tint: stageTint( name ), contacts: inStage, cards, shown: cards.slice( 0, limit ), limit };
+      const sum = inStage.reduce( ( total, contact ) => total + dealAmount( contact ), 0 );
+      return { name, tint: stageTint( name ), contacts: inStage, cards, shown: cards.slice( 0, limit ), limit, total: sum > 0 ? formatUsd( sum ) : '' };
     } );
+    const open = validContacts.filter( ( c ) => !DONE_STAGES.includes( c.status || '' ) ).reduce( ( t, c ) => t + dealAmount( c ), 0 );
+    const won = validContacts.filter( ( c ) => c.status === 'Closed Won' ).reduce( ( t, c ) => t + dealAmount( c ), 0 );
+    this.hasDealValues = validContacts.some( ( c ) => dealAmount( c ) > 0 );
+    this.openPipelineText = formatUsd( open );
+    this.wonText = formatUsd( won );
     this.stageChoiceOptions = this.stages.map( ( stage ) => ( { value: stage.name, label: `${stage.name} (${stage.contacts.length})` } ) );
     if ( !this.mobileStage ) {
       this.mobileStage = this.stages.find( ( stage ) => stage.contacts.length > 0 )?.name || this.stageNames[0];
@@ -208,6 +238,7 @@ export class PipelineComponent implements OnInit, OnDestroy {
       name: this.displayName( contact ),
       initials: this.initials( contact ),
       company: contact.company?.name || 'No company listed',
+      value: dealAmount( contact ) > 0 ? formatUsd( dealAmount( contact ) ) : '',
     };
   }
 

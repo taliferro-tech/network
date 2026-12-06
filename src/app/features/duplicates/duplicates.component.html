@@ -1,0 +1,47 @@
+<main class="nw-page dp" data-cy="network-duplicates">
+  <header>
+    <a class="dp-back" routerLink="/contact-list">‹ Contacts</a>
+    <h1 class="nw-title">Possible duplicates</h1>
+    <p class="nw-sub">People who look like they're in Network twice: the same email, the same phone, or the same name at the same company. Merge keeps the fuller record and adds the other one's emails, phones, notes and history to it.</p>
+  </header>
+
+  <sa-preloader *ngIf="state === 'loading'" mode="inline" status="Looking for duplicates…" detail="Same email, same phone, or the same name at the same company"></sa-preloader>
+
+  <section class="nw-card dp-empty" *ngIf="state === 'signed-out'">
+    <h2>Sign in to check for duplicates</h2>
+    <a class="nw-btn nw-btn--primary" routerLink="/get-started">Sign in</a>
+  </section>
+
+  <section class="nw-card dp-empty" *ngIf="state === 'error'" role="alert">
+    <h2>That didn't load</h2>
+    <button type="button" class="nw-btn" (click)="load()">Try again</button>
+  </section>
+
+  <ng-container *ngIf="state === 'ready'">
+    <p class="dp-notice" *ngIf="notice" role="status" data-cy="duplicates-notice">{{ notice }}</p>
+    <section class="nw-card dp-empty" *ngIf="!pairs.length" data-cy="duplicates-none">
+      <h2>No duplicates found</h2>
+      <p>Everyone in Network looks like one person, once.</p>
+    </section>
+
+    <article class="nw-card dp-pair" *ngFor="let pair of pairs; trackBy: trackPair" data-cy="duplicate-pair">
+      <span class="dp-reason">{{ pair.reason }}</span>
+      <div class="dp-sides">
+        <a class="dp-side" *ngFor="let side of [pair.a, pair.b]" [routerLink]="['/contact', side.id]">
+          <strong>{{ side.name }}</strong>
+          <small *ngFor="let line of side.lines">{{ line }}</small>
+        </a>
+      </div>
+      <div class="dp-actions" *ngIf="confirmFor !== pair.id">
+        <button type="button" class="nw-btn nw-btn--primary" appWriteAction="merge contacts" (click)="askMerge(pair)" [disabled]="!!busyFor" data-cy="duplicate-merge">Merge</button>
+        <button type="button" class="nw-btn" appWriteAction="mark contacts as different people" (click)="dismiss(pair)" [disabled]="!!busyFor" data-cy="duplicate-dismiss">Not the same person</button>
+      </div>
+      <div class="dp-confirm" *ngIf="confirmFor === pair.id" role="alertdialog" aria-label="Confirm merge">
+        <p>Merge these into one contact? The fuller record stays and the other one moves to Deleted Contacts.</p>
+        <button type="button" class="nw-btn nw-btn--primary" (click)="merge(pair)" [disabled]="!!busyFor" data-cy="duplicate-merge-confirm">{{ busyFor === pair.id ? 'Merging…' : 'Yes, merge' }}</button>
+        <button type="button" class="nw-btn" (click)="askMerge(pair)" [disabled]="!!busyFor">Cancel</button>
+      </div>
+      <p class="dp-error" *ngIf="errorFor === pair.id" role="alert">{{ errorText }}</p>
+    </article>
+  </ng-container>
+</main>
