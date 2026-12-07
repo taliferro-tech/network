@@ -5,6 +5,7 @@ import { Title, Meta } from '@angular/platform-browser';
 import { SeoService } from '../../shared/seo.service';
 import { NetworkAuthService } from '../../services/network-auth.service';
 import { NetworkOnboarding, NetworkOnboardingService, OnboardingStep } from '../../services/network-onboarding.service';
+import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
 
 interface HelpOutcome {
   icon: string;
@@ -39,7 +40,7 @@ interface HelpRoutineStep {
 @Component({
   selector: 'app-help',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [SiteFooterComponent, CommonModule, RouterLink],
   templateUrl: './help.component.html',
   styleUrl: '../about/about.component.css',
 })

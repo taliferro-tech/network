@@ -3,11 +3,12 @@ import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { SeoService } from '../../shared/seo.service';
+import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
 
 @Component({
   selector: 'app-network-about',
   standalone: true,
-  imports: [RouterLink],
+  imports: [SiteFooterComponent, RouterLink],
   templateUrl: './about.component.html',
   styleUrl: './about.component.css',
 })

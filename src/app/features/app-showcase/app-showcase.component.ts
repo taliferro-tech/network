@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { SiteFooterComponent } from '../../shared/site-footer/site-footer.component';
 
 @Component( {
   selector: 'app-network-app-showcase',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [SiteFooterComponent, CommonModule, RouterModule],
   templateUrl: './app-showcase.component.html',
   styleUrl: './app-showcase.component.css'
 } )
