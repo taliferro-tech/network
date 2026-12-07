@@ -1,6 +1,6 @@
 {
   "name": "network",
-  "version": "2026.12.6-build.3",
+  "version": "2026.12.6-build.4",
   "scripts": {
     "auth:ui": "npx google-artifactregistry-auth",
     "ng": "ng",
@@ -62,5 +62,5 @@
     "start-server-and-test": "^2.1.5",
     "typescript": "~5.6.2"
   },
-  "commit": "6688b46"
+  "commit": "279af0c"
 }
