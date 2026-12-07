@@ -9,7 +9,7 @@
       </div>
       <div class="rd-id__copy">
         <div class="rd-company" *ngIf="contact.company?.name">
-          <a *ngIf="(contact.company?.url && showAdditionalInfo); else nolink" [href]="contact.company?.url" target="_blank" rel="noopener">{{ contact.company?.name }}</a>
+          <a *ngIf="(companyHref && showAdditionalInfo); else nolink" [href]="companyHref" target="_blank" rel="noopener">{{ contact.company?.name }}</a>
           <ng-template #nolink><span>{{ contact.company?.name }}</span></ng-template>
         </div>
         <h2 class="rd-name">

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { getAuth } from 'firebase/auth';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface TodayReachOut {
@@ -71,6 +71,9 @@ export interface NetworkToday {
  * only Network's things - who to reach out to, first emails, contacts added
  * today. The iPhone app's Today screen reads the same answer.
  */
+/** Longest Today waits for /network/today before showing "didn't load" (never a spinner forever). */
+export const TODAY_LOAD_TIMEOUT_MS = 15000;
+
 @Injectable( { providedIn: 'root' } )
 export class NetworkTodayService {
   private readonly http = inject( HttpClient );
@@ -83,7 +86,7 @@ export class NetworkTodayService {
     const response = await firstValueFrom( this.http.get<{ data: NetworkToday; }>( this.base, {
       params: { tz },
       headers: { Authorization: `Bearer ${await user.getIdToken()}` },
-    } ) );
+    } ).pipe( timeout( TODAY_LOAD_TIMEOUT_MS ) ) );
     return response.data;
   }
 

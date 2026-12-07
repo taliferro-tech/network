@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NetworkAuthService } from '../../services/network-auth.service';
-import { NetworkToday, NetworkTodayService, TodaySuggestion } from '../../services/network-today.service';
+import { NetworkToday, NetworkTodayService, TODAY_LOAD_TIMEOUT_MS, TodaySuggestion } from '../../services/network-today.service';
 
 import { SaPreloaderComponent } from '../../shared/sa-preloader/sa-preloader.component';
 export interface TodayTile { label: string; value: number; detail: string; tint: string; }
@@ -107,6 +107,7 @@ export class TodayComponent implements OnInit, OnDestroy {
   private readonly cdr = inject( ChangeDetectorRef );
   private readonly platformId = inject( PLATFORM_ID );
   private sub?: Subscription;
+  private authWait?: ReturnType<typeof setTimeout>;
 
   state: 'loading' | 'signed-out' | 'ready' | 'error' = 'loading';
   view: TodayView | null = null;
@@ -114,7 +115,15 @@ export class TodayComponent implements OnInit, OnDestroy {
 
   ngOnInit (): void {
     if ( !isPlatformBrowser( this.platformId ) ) return;
+    // If sign-in never reports back, say so instead of loading forever.
+    this.authWait = setTimeout( () => {
+      if ( this.state !== 'loading' ) return;
+      this.errorMessage = 'Today didn’t load. Try again in a moment.';
+      this.state = 'error';
+      this.cdr.markForCheck();
+    }, TODAY_LOAD_TIMEOUT_MS );
     this.sub = this.auth.isLoggedIn().subscribe( ( loggedIn ) => {
+      clearTimeout( this.authWait );
       if ( loggedIn ) {
         void this.load();
       } else {
@@ -126,6 +135,7 @@ export class TodayComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy (): void {
+    clearTimeout( this.authWait );
     this.sub?.unsubscribe();
   }
 
@@ -135,8 +145,10 @@ export class TodayComponent implements OnInit, OnDestroy {
     try {
       this.view = buildTodayView( await this.service.load() );
       this.state = 'ready';
-    } catch {
-      this.errorMessage = 'Today didn’t load. Try again in a moment.';
+    } catch ( error ) {
+      this.errorMessage = ( error as { name?: string; } )?.name === 'TimeoutError'
+        ? 'Today is taking too long to load. Try again in a moment.'
+        : 'Today didn’t load. Try again in a moment.';
       this.state = 'error';
     }
     this.cdr.markForCheck();

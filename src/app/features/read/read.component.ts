@@ -9,6 +9,7 @@ import { FormatCategoryPipe } from '../../pipes/format-category.pipe';
 import { TruncatePipe } from '../../pipes/truncate.pipe';
 import { PreloaderComponent } from '../../shared/preloader/preloader.component';
 import { stageTint } from '../../shared/stage-tint';
+import { toExternalHref } from '../../shared/external-href';
 import { RouterLink } from '@angular/router';
 
 const DAY_MS = 86400000;
@@ -118,12 +119,15 @@ export class ReadComponent implements OnInit, OnChanges {
   previewData: any = null;
   summary: ContactSummary = { nextStep: null, chips: [], strip: [] };
   visibleCompanyAddresses: any[] = [];
+  /** Absolute company website link, or '' to show the name as plain text (bare domains get https://). */
+  companyHref = '';
   private fetchLinkPreviewSubscription?: Subscription;
 
   constructor ( private linkPreviewService: LinkPreviewService ) { }
 
   ngOnInit (): void {
     this.summary = buildContactSummary( this.contact );
+    this.companyHref = toExternalHref( this.contact?.company?.url );
     this.refreshVisibleCompanyAddresses();
     this.generateLinkPreview();
   }
@@ -131,6 +135,7 @@ export class ReadComponent implements OnInit, OnChanges {
   ngOnChanges ( changes: SimpleChanges ): void {
     if ( changes['contact'] ) {
       this.summary = buildContactSummary( this.contact );
+      this.companyHref = toExternalHref( this.contact?.company?.url );
       this.refreshVisibleCompanyAddresses();
       this.generateLinkPreview();
     }
