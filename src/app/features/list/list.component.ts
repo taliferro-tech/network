@@ -18,6 +18,7 @@ import { WriteActionDirective } from '../../shared/write-access/write-action.dir
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { OutreachLinkService } from '../../services/outreach-link.service';
 import { CONTACT_ANGLES, angleLabel } from '../../shared/contact-angle/contact-angle';
+import { contactListQuery } from './contact-list-query';
 
 type ContactSortKey = 'name' | 'company' | 'email' | 'phone' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -137,6 +138,8 @@ export class ListComponent implements OnInit, OnDestroy {
   ngOnInit (): void {
     this.titleService.setTitle( `${environment.COMPANY_NAME} - Contacts` );
     this.setStageMode = this.route.snapshot.queryParamMap.get( 'setStage' ) === '1';
+    // "Search in Network" from another app's Look up menu (Outreach Sent, 2026-12-07): /contact-list?q=The Verge.
+    this.searchText = contactListQuery( this.route.snapshot.queryParamMap );
 
     this.authSubscription = combineLatest( [this.authService.getUserId(), this.authService.getTenantId()] )
       .subscribe( ( [userId, tenantId] ) => {
